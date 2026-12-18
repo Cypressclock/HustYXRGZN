@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Raw data and large derived training caches are never published.
+**/data/ptbxl/
+**/outputs/cache/
+**/outputs/demo*/
+**/outputs/smoke*/
+
+# Local presentation/report render intermediates.
+**/_report_render/
+**/.presentation-build/
+

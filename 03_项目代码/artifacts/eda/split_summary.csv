@@ -1,0 +1,4 @@
+﻿split,folds,records,patients,multi_label_records,NORM,MI,STTC,CD,HYP
+train,"1,2,3,4,5,6,7,8",17418,15023,4127,7596,4379,4186,3907,2119
+validation,9,2183,1942,509,955,540,528,495,268
+test,10,2198,1904,508,963,550,521,496,262

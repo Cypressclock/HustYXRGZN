@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PTB-XL ECG 多标签分类 · 真实测试病例演示</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #eef3f6;
+      --surface: #ffffff;
+      --surface-2: #f6f9fb;
+      --ink: #17324d;
+      --ink-2: #334f67;
+      --muted: #66798a;
+      --line: #d8e3ea;
+      --grid: rgba(42, 111, 151, 0.10);
+      --brand: #1f678c;
+      --brand-soft: #e3f0f6;
+      --track: #e7eef2;
+      --norm: #2a6f97;
+      --mi: #d95f59;
+      --sttc: #d59422;
+      --cd: #4c956c;
+      --hyp: #7b61a8;
+      --good: #287a58;
+      --good-soft: #e2f3ea;
+      --bad: #c9423e;
+      --bad-soft: #fdeceb;
+      --warn: #b76e00;
+      --warn-soft: #fff2da;
+      --shadow: 0 18px 50px rgba(23, 50, 77, 0.10);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --bg: #0e1a24;
+        --surface: #152532;
+        --surface-2: #1a2d3b;
+        --ink: #edf5fa;
+        --ink-2: #c8d8e4;
+        --muted: #91a8b9;
+        --line: #2b4252;
+        --grid: rgba(159, 200, 220, 0.11);
+        --brand: #70b7db;
+        --brand-soft: #173a4e;
+        --track: #29404f;
+        --norm: #63add3;
+        --mi: #f1817b;
+        --sttc: #f1b64d;
+        --cd: #79c59a;
+        --hyp: #ad96d8;
+        --good: #79c59a;
+        --good-soft: #173c2e;
+        --bad: #ff9690;
+        --bad-soft: #4a2728;
+        --warn: #f1b64d;
+        --warn-soft: #47371c;
+        --shadow: 0 18px 50px rgba(0, 0, 0, 0.25);
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif;
+      line-height: 1.55;
+    }
+    button { font: inherit; }
+    .topbar {
+      background: linear-gradient(118deg, #123c5b 0%, #1d6283 70%, #287a91 100%);
+      color: #fff;
+      padding: 26px clamp(18px, 4vw, 52px) 28px;
+    }
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      gap: 24px;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .eyebrow {
+      margin: 0 0 8px;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #b8deee;
+      font-weight: 700;
+    }
+    h1 {
+      margin: 0;
+      max-width: 850px;
+      font-size: clamp(26px, 3vw, 42px);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    .top-subtitle {
+      margin: 12px 0 0;
+      max-width: 760px;
+      color: #d9eef7;
+      font-size: 15px;
+    }
+    .top-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      max-width: 390px;
+    }
+    .top-badge {
+      border: 1px solid rgba(255,255,255,.28);
+      background: rgba(255,255,255,.10);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      white-space: nowrap;
+      color: #fff;
+    }
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 26px clamp(16px, 4vw, 52px) 42px;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: -52px;
+      position: relative;
+      z-index: 1;
+    }
+    .stat {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 20px 22px 18px;
+      box-shadow: var(--shadow);
+      border-top: 4px solid var(--brand);
+    }
+    .stat:nth-child(2) { border-top-color: var(--mi); }
+    .stat:nth-child(3) { border-top-color: var(--sttc); }
+    .stat:nth-child(4) { border-top-color: var(--cd); }
+    .stat-label { color: var(--muted); font-size: 12px; }
+    .stat-value {
+      display: block;
+      margin-top: 5px;
+      font-size: clamp(27px, 3vw, 36px);
+      line-height: 1.1;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-note { margin-top: 6px; color: var(--muted); font-size: 12px; }
+    .panel {
+      margin-top: 22px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 9px 30px rgba(23, 50, 77, 0.055);
+    }
+    .panel-head {
+      padding: 20px 24px 16px;
+      display: flex;
+      gap: 18px;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid var(--line);
+    }
+    .panel-head h2 { margin: 0; font-size: 22px; line-height: 1.3; }
+    .panel-head p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+    .pager { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .pager button {
+      min-width: 72px;
+      min-height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface-2);
+      color: var(--ink-2);
+      padding: 7px 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .pager button:hover { background: var(--brand-soft); color: var(--brand); }
+    .pager button:disabled { opacity: .4; cursor: default; }
+    #position { color: var(--muted); font-size: 12px; min-width: 52px; text-align: center; font-variant-numeric: tabular-nums; }
+    .explorer-grid {
+      display: grid;
+      grid-template-columns: 310px minmax(0, 1fr);
+      min-height: 660px;
+    }
+    .case-sidebar {
+      border-right: 1px solid var(--line);
+      background: var(--surface-2);
+      padding: 14px 12px 18px;
+      max-height: 930px;
+      overflow: auto;
+    }
+    .case-group-title {
+      margin: 14px 10px 7px;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: .08em;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .case-group-title:first-child { margin-top: 4px; }
+    .case-item {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 9px minmax(0, 1fr);
+      gap: 10px;
+      align-items: start;
+      text-align: left;
+      padding: 11px 10px;
+      margin: 3px 0;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      background: transparent;
+      color: var(--ink-2);
+      cursor: pointer;
+    }
+    .case-item:hover { background: var(--surface); }
+    .case-item[aria-pressed="true"] {
+      background: var(--brand-soft);
+      border-color: color-mix(in srgb, var(--brand) 45%, var(--line));
+      color: var(--ink);
+    }
+    .case-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; background: var(--good); }
+    .case-item.error .case-dot { background: var(--bad); }
+    .case-item strong { display: block; font-size: 13px; line-height: 1.4; }
+    .case-item small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .case-main { padding: 20px 24px 24px; min-width: 0; }
+    .case-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .case-top h3 { margin: 0; font-size: clamp(20px, 2vw, 27px); line-height: 1.25; }
+    .case-meta { margin-top: 6px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .case-status {
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-weight: 700;
+      font-size: 12px;
+      white-space: nowrap;
+      background: var(--good-soft);
+      color: var(--good);
+    }
+    .case-status.error { background: var(--bad-soft); color: var(--bad); }
+    .label-compare {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin: 17px 0 12px;
+      padding: 13px 15px;
+      background: var(--surface-2);
+      border-radius: 12px;
+    }
+    .label-compare-group { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+    .label-compare-label { color: var(--muted); font-size: 12px; margin-right: 2px; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+    .tag.pred { background: color-mix(in srgb, var(--cd) 14%, var(--surface)); color: var(--cd); }
+    .tag.none { background: var(--track); color: var(--muted); }
+    .probability-list {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .prob-card {
+      min-width: 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 12px 11px;
+    }
+    .prob-card.error { border-color: color-mix(in srgb, var(--bad) 55%, var(--line)); }
+    .prob-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+    .prob-name { font-weight: 800; color: var(--class-color); font-size: 14px; }
+    .prob-value { font-weight: 800; font-size: 17px; font-variant-numeric: tabular-nums; }
+    .prob-sub { margin: 2px 0 9px; color: var(--muted); font-size: 10px; white-space: nowrap; }
+    .prob-track { height: 9px; border-radius: 99px; background: var(--track); position: relative; }
+    .prob-fill { height: 100%; border-radius: 99px; background: var(--class-color); }
+    .threshold-mark {
+      position: absolute;
+      top: -4px;
+      bottom: -4px;
+      width: 2px;
+      background: var(--ink);
+      border-radius: 2px;
+      opacity: .82;
+    }
+    .prob-state { display: block; margin-top: 8px; font-size: 11px; font-weight: 700; }
+    .prob-state.ok { color: var(--good); }
+    .prob-state.miss { color: var(--bad); }
+    .prob-state.false { color: var(--warn); }
+    .prob-state.idle { color: var(--muted); font-weight: 500; }
+    .wave-shell {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface-2);
+      padding: 13px;
+    }
+    .wave-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: baseline;
+      margin-bottom: 7px;
+    }
+    .wave-head strong { font-size: 14px; }
+    .wave-head span { color: var(--muted); font-size: 11px; }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      background: var(--surface);
+    }
+    .performance-body { padding: 20px 24px 24px; }
+    .perf-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 26px;
+      align-items: start;
+    }
+    .subhead { margin: 0 0 10px; font-size: 15px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th {
+      text-align: left;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 8px 8px;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    td { padding: 9px 8px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+    th.num, td.num { text-align: right; }
+    tr:last-child td { border-bottom: 0; }
+    .comparison-note {
+      margin: 12px 0 0;
+      padding: 12px 13px;
+      border-radius: 11px;
+      background: var(--warn-soft);
+      color: var(--ink-2);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+    .prevalence-list { display: grid; gap: 11px; }
+    .prevalence-row { display: grid; grid-template-columns: 53px minmax(0, 1fr) 62px; gap: 10px; align-items: center; }
+    .prevalence-label { color: var(--class-color); font-weight: 800; font-size: 12px; }
+    .prevalence-track { height: 10px; border-radius: 99px; background: var(--track); overflow: hidden; }
+    .prevalence-fill { height: 100%; border-radius: 99px; background: var(--class-color); }
+    .prevalence-value { text-align: right; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+    .method-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0,1fr));
+      gap: 10px;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+    .method-item { padding: 3px 4px; }
+    .method-item strong { display: block; font-size: 12px; color: var(--brand); }
+    .method-item span { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .disclaimer {
+      margin: 18px 2px 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.65;
+    }
+    .disclaimer strong { color: var(--ink-2); }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
+    @media (max-width: 1060px) {
+      .summary-grid { grid-template-columns: repeat(2, minmax(0,1fr)); margin-top: -38px; }
+      .explorer-grid { grid-template-columns: 250px minmax(0, 1fr); }
+      .probability-list { grid-template-columns: repeat(3, minmax(0,1fr)); }
+      .perf-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .topbar-inner { align-items: flex-start; flex-direction: column; }
+      .top-badges { justify-content: flex-start; }
+      .summary-grid { grid-template-columns: 1fr 1fr; }
+      .explorer-grid { grid-template-columns: 1fr; }
+      .case-sidebar {
+        max-height: none;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 12px;
+      }
+      .case-group-title { display: none; }
+      .case-item { min-width: 205px; margin: 0; }
+      .case-main { padding: 17px 16px 18px; }
+      .probability-list { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .method-strip { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    }
+    @media (max-width: 480px) {
+      .summary-grid { grid-template-columns: 1fr; margin-top: 0; }
+      .panel-head { padding: 17px 16px 13px; flex-direction: column; }
+      .case-top { flex-direction: column; }
+      .probability-list { grid-template-columns: 1fr; }
+      .method-strip { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <p class="eyebrow">PTB-XL · Real Test Cases</p>
+        <h1>心电图多标签分类，直观看见模型判断</h1>
+        <p class="top-subtitle">选择一条真实测试记录，对照 12 导联波形、真实标签、逐类概率和验证集阈值。</p>
+      </div>
+      <div class="top-badges" aria-label="数据与模型信息">
+        <span class="top-badge">12 导联 · 100 Hz</span>
+        <span class="top-badge">官方 fold 10 测试集</span>
+        <span class="top-badge">仅用于教学研究</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="summary-grid" aria-label="主要结果">
+      <div class="stat">
+        <span class="stat-label">Macro AUROC</span>
+        <strong class="stat-value" id="macroAuroc">—</strong>
+        <div class="stat-note">五个标签排序能力的宏平均</div>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Macro AUPRC</span>
+        <strong class="stat-value" id="macroAuprc">—</strong>
+        <div class="stat-note">对少数类阳性更敏感</div>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Macro F1</span>
+        <strong class="stat-value" id="macroF1">—</strong>
+        <div class="stat-note">阈值来自 fold 9 验证集</div>
+      </div>
+      <div class="stat">
+        <span class="stat-label">真实测试记录</span>
+        <strong class="stat-value" id="testCount">—</strong>
+        <div class="stat-note">每条记录允许同时命中多个标签</div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="explorerTitle">
+      <div class="panel-head">
+        <div>
+          <h2 id="explorerTitle">真实测试病例</h2>
+          <p>左栏选择病例；下方同时显示信号形态、模型概率与验证集阈值。</p>
+        </div>
+        <div class="pager" aria-label="病例翻页">
+          <button id="prevBtn" type="button" aria-label="上一条病例">← 上一条</button>
+          <span id="position">1 / 1</span>
+          <button id="nextBtn" type="button" aria-label="下一条病例">下一条 →</button>
+        </div>
+      </div>
+      <div class="explorer-grid">
+        <aside class="case-sidebar" id="caseSidebar" aria-label="病例列表"></aside>
+        <div class="case-main">
+          <div class="case-top">
+            <div>
+              <h3 id="caseTitle">—</h3>
+              <div class="case-meta" id="caseMeta">—</div>
+            </div>
+            <span class="case-status" id="caseStatus">—</span>
+          </div>
+          <div class="label-compare">
+            <div class="label-compare-group">
+              <span class="label-compare-label">真实标签</span>
+              <span id="trueTags"></span>
+            </div>
+            <div class="label-compare-group">
+              <span class="label-compare-label">模型判断</span>
+              <span id="predTags"></span>
+            </div>
+          </div>
+          <div class="probability-list" id="probabilityList" aria-live="polite"></div>
+          <div class="wave-shell">
+            <div class="wave-head">
+              <strong>12 导联原始波形</strong>
+              <span>横轴 10 秒 · 纵轴电压 mV · 为保持页面轻量，每 4 个采样点显示 1 点</span>
+            </div>
+            <canvas id="ecgCanvas" width="1400" height="690" role="img" aria-label="当前病例的十二导联心电图"></canvas>
+          </div>
+          <p class="sr-only" id="caseAnnouncement" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="performanceTitle">
+      <div class="panel-head">
+        <div>
+          <h2 id="performanceTitle">完整测试集结果</h2>
+          <p>结果不是只看单条病例：左侧比较实验方案，右侧查看标签分布和逐类指标。</p>
+        </div>
+      </div>
+      <div class="performance-body">
+        <div class="perf-grid">
+          <div>
+            <h3 class="subhead">主方案与对照实验</h3>
+            <div class="table-wrap">
+              <table aria-label="对照实验结果">
+                <thead>
+                  <tr>
+                    <th>方案</th>
+                    <th class="num">Macro AUROC</th>
+                    <th class="num">Macro AUPRC</th>
+                    <th class="num">Macro F1</th>
+                    <th class="num">Micro F1</th>
+                  </tr>
+                </thead>
+                <tbody id="comparisonBody"></tbody>
+              </table>
+            </div>
+            <p class="comparison-note">主方案按验证集 Macro-AUROC 选择权重。对照组在本次测试集上略高，因此本页面保留差异，不将加权策略解释为确定提升。</p>
+
+            <h3 class="subhead" style="margin-top:22px">主方案逐标签指标</h3>
+            <div class="table-wrap">
+              <table aria-label="逐标签测试指标">
+                <thead>
+                  <tr>
+                    <th>标签</th>
+                    <th class="num">AUROC</th>
+                    <th class="num">AUPRC</th>
+                    <th class="num">F1</th>
+                    <th class="num">阈值</th>
+                  </tr>
+                </thead>
+                <tbody id="perClassBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <h3 class="subhead">全数据标签阳性率</h3>
+            <div class="prevalence-list" id="prevalenceList"></div>
+            <div class="method-strip">
+              <div class="method-item"><strong>患者隔离</strong><span>三集合患者交集均为 0</span></div>
+              <div class="method-item"><strong>训练集归一化</strong><span>均值和标准差仅来自 fold 1–8</span></div>
+              <div class="method-item"><strong>验证集阈值</strong><span>fold 9 逐标签最大化 F1</span></div>
+              <div class="method-item"><strong>最终测试</strong><span>fold 10 只评估一次</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <p class="disclaimer"><strong>说明：</strong>本页面展示真实 PTB-XL 测试病例与已保存的实验输出，只用于课程教学和研究，不构成医疗诊断工具。页面完全离线运行，不依赖网络接口。</p>
+  </main>
+
+  <script>
+    const DATA = /*__DEMO_DATA__*/null;
+    const LABELS = DATA.labels;
+    const CLASS_COLORS = {
+      NORM: "var(--norm)", MI: "var(--mi)", STTC: "var(--sttc)", CD: "var(--cd)", HYP: "var(--hyp)"
+    };
+    let currentIndex = 0;
+
+    const byId = (id) => document.getElementById(id);
+    const pct = (value) => `${(Number(value) * 100).toFixed(1)}%`;
+    const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[character]);
+
+    function renderStatic() {
+      byId("macroAuroc").textContent = Number(DATA.weighted.macro.auroc).toFixed(3);
+      byId("macroAuprc").textContent = Number(DATA.weighted.macro.auprc).toFixed(3);
+      byId("macroF1").textContent = Number(DATA.weighted.macro.f1).toFixed(3);
+      byId("testCount").textContent = DATA.dataset.testRecords.toLocaleString("zh-CN");
+
+      byId("comparisonBody").innerHTML = DATA.comparison.map((row) => `
+        <tr>
+          <td>${escapeHtml(row.name)}</td>
+          <td class="num">${Number(row.macro_auroc).toFixed(3)}</td>
+          <td class="num">${Number(row.macro_auprc).toFixed(3)}</td>
+          <td class="num">${Number(row.macro_f1).toFixed(3)}</td>
+          <td class="num">${Number(row.micro_f1).toFixed(3)}</td>
+        </tr>`).join("");
+
+      byId("perClassBody").innerHTML = LABELS.map((label) => {
+        const row = DATA.weighted.perClass[label];
+        return `
+          <tr>
+            <td><strong style="color:${CLASS_COLORS[label]}">${label}</strong></td>
+            <td class="num">${row.auroc.toFixed(3)}</td>
+            <td class="num">${row.auprc.toFixed(3)}</td>
+            <td class="num">${row.f1.toFixed(3)}</td>
+            <td class="num">${row.threshold.toFixed(2)}</td>
+          </tr>`;
+      }).join("");
+
+      const maxRate = Math.max(...LABELS.map((label) => DATA.prevalence[label].rate));
+      byId("prevalenceList").innerHTML = LABELS.map((label) => {
+        const item = DATA.prevalence[label];
+        return `
+          <div class="prevalence-row" style="--class-color:${CLASS_COLORS[label]}">
+            <span class="prevalence-label">${label}</span>
+            <div class="prevalence-track"><div class="prevalence-fill" style="width:${item.rate / maxRate * 100}%"></div></div>
+            <span class="prevalence-value">${item.count.toLocaleString("zh-CN")} · ${pct(item.rate)}</span>
+          </div>`;
+      }).join("");
+    }
+
+    function renderSidebar() {
+      const groups = [["correct", "预测正确"], ["error", "错误预测"]];
+      byId("caseSidebar").innerHTML = groups.map(([group, title]) => {
+        const buttons = DATA.cases.map((item, index) => ({ item, index }))
+          .filter(({ item }) => item.group === group)
+          .map(({ item, index }) => `
+            <button class="case-item ${group === "error" ? "error" : ""}"
+              type="button" data-index="${index}" aria-pressed="${index === currentIndex}">
+              <span class="case-dot" aria-hidden="true"></span>
+              <span>
+                <strong>${escapeHtml(item.title.replace(/^.*?：/, ""))}</strong>
+                <small>ECG ${item.ecg_id} · 真实 ${item.true_labels.join("+") || "无目标标签"}</small>
+              </span>
+            </button>`).join("");
+        return `<div class="case-group-title">${title} · ${DATA.cases.filter((item) => item.group === group).length}</div>${buttons}`;
+      }).join("");
+
+      byId("caseSidebar").querySelectorAll("button").forEach((button) => {
+        button.addEventListener("click", () => {
+          currentIndex = Number(button.dataset.index);
+          renderCase();
+        });
+      });
+    }
+
+    function tagHtml(labels, kind) {
+      if (!labels.length) return `<span class="tag none">无目标标签</span>`;
+      return labels.map((label) => `<span class="tag ${kind}">${label}</span>`).join("");
+    }
+
+    function stateFor(label, caseItem) {
+      const truth = caseItem.true_labels.includes(label);
+      const predicted = Boolean(caseItem.predicted[label]);
+      if (truth && predicted) return ["真实阳性 · 已检出", "ok"];
+      if (!truth && !predicted) return ["真实阴性 · 未报警", "idle"];
+      if (truth && !predicted) return ["漏报", "miss"];
+      return ["误报", "false"];
+    }
+
+    function renderProbabilities(caseItem) {
+      byId("probabilityList").innerHTML = LABELS.map((label) => {
+        const probability = caseItem.probabilities[label];
+        const threshold = DATA.thresholds[label];
+        const [stateText, stateClass] = stateFor(label, caseItem);
+        const isError = stateClass === "miss" || stateClass === "false";
+        return `
+          <article class="prob-card ${isError ? "error" : ""}" style="--class-color:${CLASS_COLORS[label]}">
+            <div class="prob-head">
+              <span class="prob-name">${label}</span>
+              <span class="prob-value">${pct(probability)}</span>
+            </div>
+            <div class="prob-sub">${DATA.labelNamesZh[label]} · 阈值 ${threshold.toFixed(2)}</div>
+            <div class="prob-track" aria-label="${label} 概率 ${pct(probability)}，阈值 ${pct(threshold)}">
+              <div class="prob-fill" style="width:${Math.max(2, probability * 100)}%"></div>
+              <span class="threshold-mark" style="left:calc(${threshold * 100}% - 1px)" aria-hidden="true"></span>
+            </div>
+            <span class="prob-state ${stateClass}">${stateText}</span>
+          </article>`;
+      }).join("");
+    }
+
+    function cssValue(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function drawWaveform(caseItem) {
+      const canvas = byId("ecgCanvas");
+      const context = canvas.getContext("2d");
+      const width = canvas.width;
+      const height = canvas.height;
+      const colors = {
+        background: cssValue("--surface"),
+        ink: cssValue("--ink"),
+        muted: cssValue("--muted"),
+        grid: cssValue("--grid"),
+        line: cssValue("--brand"),
+        border: cssValue("--line")
+      };
+      context.clearRect(0, 0, width, height);
+      context.fillStyle = colors.background;
+      context.fillRect(0, 0, width, height);
+
+      const padding = 26;
+      const gapX = 38;
+      const gapY = 18;
+      const columns = 2;
+      const rows = 6;
+      const plotWidth = (width - padding * 2 - gapX) / columns;
+      const plotHeight = (height - padding * 2 - gapY * (rows - 1)) / rows;
+      const globalMax = Math.max(1, ...caseItem.waveform.flat().map((value) => Math.abs(value)));
+
+      for (let lead = 0; lead < 12; lead += 1) {
+        const column = Math.floor(lead / rows);
+        const row = lead % rows;
+        const left = padding + column * (plotWidth + gapX);
+        const top = padding + row * (plotHeight + gapY);
+        const baseline = top + plotHeight * 0.55;
+        const amplitude = plotHeight * 0.37;
+
+        context.save();
+        context.beginPath();
+        context.rect(left, top, plotWidth, plotHeight);
+        context.clip();
+
+        context.strokeStyle = colors.grid;
+        context.lineWidth = 1;
+        for (let step = 0; step <= 10; step += 1) {
+          const x = left + plotWidth * step / 10;
+          context.beginPath();
+          context.moveTo(x, top);
+          context.lineTo(x, top + plotHeight);
+          context.stroke();
+        }
+        for (let step = 0; step <= 4; step += 1) {
+          const y = top + plotHeight * step / 4;
+          context.beginPath();
+          context.moveTo(left, y);
+          context.lineTo(left + plotWidth, y);
+          context.stroke();
+        }
+        context.strokeStyle = colors.border;
+        context.beginPath();
+        context.moveTo(left, baseline);
+        context.lineTo(left + plotWidth, baseline);
+        context.stroke();
+
+        context.beginPath();
+        context.strokeStyle = colors.line;
+        context.lineWidth = 1.8;
+        context.lineJoin = "round";
+        context.lineCap = "round";
+        const values = caseItem.waveform[lead];
+        values.forEach((value, index) => {
+          const x = left + plotWidth * index / (values.length - 1);
+          const y = baseline - amplitude * value / globalMax;
+          if (index === 0) context.moveTo(x, y);
+          else context.lineTo(x, y);
+        });
+        context.stroke();
+        context.restore();
+
+        context.fillStyle = colors.ink;
+        context.font = "700 17px 'Microsoft YaHei', Arial, sans-serif";
+        context.fillText(DATA.dataset.leads[lead], left + 7, top + 23);
+        context.fillStyle = colors.muted;
+        context.font = "11px 'Microsoft YaHei', Arial, sans-serif";
+        context.fillText("0", left, top + plotHeight + 13);
+        const rightLabel = "10 s";
+        const labelWidth = context.measureText(rightLabel).width;
+        context.fillText(rightLabel, left + plotWidth - labelWidth, top + plotHeight + 13);
+      }
+      canvas.setAttribute(
+        "aria-label",
+        `ECG ${caseItem.ecg_id} 的十二导联十秒原始波形，真实标签 ${caseItem.true_labels.join("、") || "无"}`
+      );
+    }
+
+    function renderCase() {
+      const item = DATA.cases[currentIndex];
+      byId("caseTitle").textContent = item.title;
+      byId("caseMeta").textContent =
+        `ECG ${item.ecg_id} · 患者编号 ${item.patient_id} · 官方 fold ${item.fold} · 主方案预测`;
+      const status = byId("caseStatus");
+      const correct = item.group === "correct";
+      status.textContent = correct ? "预测完全一致" : "该病例存在错误";
+      status.className = `case-status ${correct ? "" : "error"}`;
+      byId("trueTags").innerHTML = tagHtml(item.true_labels, "");
+      byId("predTags").innerHTML = tagHtml(item.predicted_labels, "pred");
+      renderProbabilities(item);
+      drawWaveform(item);
+      byId("position").textContent = `${currentIndex + 1} / ${DATA.cases.length}`;
+      byId("prevBtn").disabled = currentIndex === 0;
+      byId("nextBtn").disabled = currentIndex === DATA.cases.length - 1;
+      byId("caseAnnouncement").textContent =
+        `当前病例 ${item.ecg_id}，真实标签 ${item.true_labels.join("+") || "无"}，模型判断 ${item.predicted_labels.join("+") || "无"}。`;
+      byId("caseSidebar").querySelectorAll("button").forEach((button) => {
+        button.setAttribute("aria-pressed", String(Number(button.dataset.index) === currentIndex));
+      });
+    }
+
+    byId("prevBtn").addEventListener("click", () => {
+      if (currentIndex > 0) {
+        currentIndex -= 1;
+        renderCase();
+      }
+    });
+    byId("nextBtn").addEventListener("click", () => {
+      if (currentIndex < DATA.cases.length - 1) {
+        currentIndex += 1;
+        renderCase();
+      }
+    });
+    const colorScheme = window.matchMedia("(prefers-color-scheme: dark)");
+    colorScheme.addEventListener("change", () => drawWaveform(DATA.cases[currentIndex]));
+
+    renderStatic();
+    renderSidebar();
+    renderCase();
+  </script>
+</body>
+</html>

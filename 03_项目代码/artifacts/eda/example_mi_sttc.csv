@@ -1,0 +1,2 @@
+﻿ecg_id,patient_id,label_names,NORM,MI,STTC,CD,HYP
+564,16912.0,"['MI', 'STTC']",0,1,1,0,0

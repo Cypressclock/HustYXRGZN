@@ -1,0 +1,185 @@
+{
+  "status": "completed",
+  "labels": [
+    "NORM",
+    "MI",
+    "STTC",
+    "CD",
+    "HYP"
+  ],
+  "model": "resnet1d",
+  "epochs_requested": 20,
+  "best_epoch": 5,
+  "batch_size": 128,
+  "class_weighting": "sqrt",
+  "positive_weights": [
+    1.1371231079101562,
+    1.7255783081054688,
+    1.7779237031936646,
+    1.859610676765442,
+    2.6869900226593018
+  ],
+  "augmentation": true,
+  "learning_rate": 0.001,
+  "weight_decay": 0.0001,
+  "test_loss": 0.31791358689467114,
+  "test_metrics": {
+    "labels": [
+      "NORM",
+      "MI",
+      "STTC",
+      "CD",
+      "HYP"
+    ],
+    "per_class": {
+      "NORM": {
+        "threshold": 0.5899999737739563,
+        "support": 963,
+        "auroc": 0.9424470594170545,
+        "auprc": 0.9177388681468344,
+        "precision": 0.7899824253075571,
+        "recall": 0.9335410176531672,
+        "f1": 0.8557829604950024,
+        "confusion_matrix": [
+          [
+            996,
+            239
+          ],
+          [
+            64,
+            899
+          ]
+        ]
+      },
+      "MI": {
+        "threshold": 0.30000001192092896,
+        "support": 550,
+        "auroc": 0.9022881729920565,
+        "auprc": 0.7708563239441251,
+        "precision": 0.6308823529411764,
+        "recall": 0.78,
+        "f1": 0.697560975609756,
+        "confusion_matrix": [
+          [
+            1397,
+            251
+          ],
+          [
+            121,
+            429
+          ]
+        ]
+      },
+      "STTC": {
+        "threshold": 0.5600000023841858,
+        "support": 521,
+        "auroc": 0.9265975138402938,
+        "auprc": 0.7937089209483551,
+        "precision": 0.7120689655172414,
+        "recall": 0.7927063339731286,
+        "f1": 0.7502270663033606,
+        "confusion_matrix": [
+          [
+            1510,
+            167
+          ],
+          [
+            108,
+            413
+          ]
+        ]
+      },
+      "CD": {
+        "threshold": 0.4099999964237213,
+        "support": 496,
+        "auroc": 0.9002087202911186,
+        "auprc": 0.8003082230537757,
+        "precision": 0.7946210268948656,
+        "recall": 0.655241935483871,
+        "f1": 0.7182320441988951,
+        "confusion_matrix": [
+          [
+            1618,
+            84
+          ],
+          [
+            171,
+            325
+          ]
+        ]
+      },
+      "HYP": {
+        "threshold": 0.5899999737739563,
+        "support": 262,
+        "auroc": 0.8962900605640022,
+        "auprc": 0.6431977762176823,
+        "precision": 0.5962264150943396,
+        "recall": 0.6030534351145038,
+        "f1": 0.5996204933586338,
+        "confusion_matrix": [
+          [
+            1829,
+            107
+          ],
+          [
+            104,
+            158
+          ]
+        ]
+      }
+    },
+    "macro": {
+      "auroc": 0.9135663054209051,
+      "auprc": 0.7851620224621545,
+      "precision": 0.7047562371510361,
+      "recall": 0.7529085444449342,
+      "f1": 0.7242847079931296
+    },
+    "micro": {
+      "auroc": 0.9231572091802389,
+      "auprc": 0.8251632424633623,
+      "precision": 0.7239583333333334,
+      "recall": 0.7965616045845272,
+      "f1": 0.7585266030013642
+    },
+    "overall": {
+      "hamming_loss": 0.12884440400363967,
+      "subset_accuracy": 0.5727934485896269,
+      "mean_labels_true": 1.27024567788899,
+      "mean_labels_predicted": 1.3976342129208372
+    }
+  },
+  "threshold_selection": "Per-label F1 maximization on validation fold 9",
+  "runtime": {
+    "python": "3.13.5 | packaged by Anaconda, Inc. | (main, Jun 12 2025, 16:37:03) [MSC v.1929 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+    "torch": "2.11.0+cu128",
+    "cuda_available": true,
+    "cuda_version": "12.8",
+    "device_name": "NVIDIA GeForce RTX 5060 Laptop GPU"
+  },
+  "elapsed_seconds": 65.94822764396667,
+  "smoke_subset": false,
+  "arguments": {
+    "cache_dir": "D:\\医学人工智能\\ptbxl_ecg_project\\outputs\\cache",
+    "run_dir": "D:\\医学人工智能\\ptbxl_ecg_project\\outputs\\runs\\resnet1d_weighted",
+    "model": "resnet1d",
+    "width": 32,
+    "dropout": 0.25,
+    "epochs": 20,
+    "batch_size": 128,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "class_weighting": "sqrt",
+    "patience": 6,
+    "noise_std": 0.01,
+    "no_augment": false,
+    "seed": 42,
+    "num_workers": 0,
+    "device": "auto",
+    "max_train_batches": null,
+    "max_val_batches": null,
+    "max_test_batches": null
+  }
+}

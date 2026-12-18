@@ -1,0 +1,135 @@
+{
+  "records": 21799,
+  "patients": 18869,
+  "label_order": [
+    "NORM",
+    "MI",
+    "STTC",
+    "CD",
+    "HYP"
+  ],
+  "label_counts": {
+    "NORM": 9514,
+    "MI": 5469,
+    "STTC": 5235,
+    "CD": 4898,
+    "HYP": 2649
+  },
+  "label_rates": {
+    "NORM": 0.43644203862562503,
+    "MI": 0.2508830680306436,
+    "STTC": 0.2401486306711317,
+    "CD": 0.22468920592687738,
+    "HYP": 0.1215193357493463
+  },
+  "no_diagnostic_superclass_records": 411,
+  "single_label_records": 16244,
+  "multi_label_records": 5144,
+  "multi_label_rate": 0.23597412725354375,
+  "max_labels_per_record": 4,
+  "top_label_combinations": [
+    {
+      "label_combination": "NORM",
+      "records": 9069
+    },
+    {
+      "label_combination": "MI",
+      "records": 2532
+    },
+    {
+      "label_combination": "STTC",
+      "records": 2400
+    },
+    {
+      "label_combination": "CD",
+      "records": 1708
+    },
+    {
+      "label_combination": "MI+CD",
+      "records": 1297
+    },
+    {
+      "label_combination": "STTC+HYP",
+      "records": 781
+    },
+    {
+      "label_combination": "MI+STTC",
+      "records": 599
+    },
+    {
+      "label_combination": "HYP",
+      "records": 535
+    },
+    {
+      "label_combination": "STTC+CD",
+      "records": 471
+    },
+    {
+      "label_combination": "(none)",
+      "records": 411
+    }
+  ],
+  "split_summary": [
+    {
+      "split": "train",
+      "folds": "1,2,3,4,5,6,7,8",
+      "records": 17418,
+      "patients": 15023,
+      "multi_label_records": 4127,
+      "NORM": 7596,
+      "MI": 4379,
+      "STTC": 4186,
+      "CD": 3907,
+      "HYP": 2119
+    },
+    {
+      "split": "validation",
+      "folds": "9",
+      "records": 2183,
+      "patients": 1942,
+      "multi_label_records": 509,
+      "NORM": 955,
+      "MI": 540,
+      "STTC": 528,
+      "CD": 495,
+      "HYP": 268
+    },
+    {
+      "split": "test",
+      "folds": "10",
+      "records": 2198,
+      "patients": 1904,
+      "multi_label_records": 508,
+      "NORM": 963,
+      "MI": 550,
+      "STTC": 521,
+      "CD": 496,
+      "HYP": 262
+    }
+  ],
+  "patient_split_check": {
+    "patient_counts": {
+      "test": 1904,
+      "train": 15023,
+      "validation": 1942
+    },
+    "overlaps": {
+      "train__validation": 0,
+      "train__test": 0,
+      "validation__test": 0
+    },
+    "has_leakage": false
+  },
+  "fold_counts": {
+    "1": 2175,
+    "2": 2181,
+    "3": 2192,
+    "4": 2174,
+    "5": 2174,
+    "6": 2173,
+    "7": 2176,
+    "8": 2173,
+    "9": 2183,
+    "10": 2198
+  }
+}
